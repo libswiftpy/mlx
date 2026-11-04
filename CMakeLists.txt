@@ -71,7 +71,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
       message(WARNING "Building for x86_64 arch is not officially supported.")
     endif()
   endif()
-elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+elseif(CMAKE_SYSTEM_NAME MATCHES "^(iOS|visionOS)$")
   # Enable the Metal backend by default on iOS; the caller selects the SDK.
 else()
   set(MLX_BUILD_METAL OFF)
@@ -222,6 +222,13 @@ if(MLX_BUILD_METAL)
       OUTPUT_VARIABLE MLX_METAL_VERSION
       OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
     message(STATUS "Metal version: ${MLX_METAL_VERSION}")
+  elseif(MLX_BUILD_METAL)
+    execute_process(
+      COMMAND
+        zsh "-c"
+        "echo \"__METAL_VERSION__\" | xcrun -sdk ${MLX_METAL_SDK} metal ${MLX_METAL_TARGET_OS} -E -x metal -P - | tail -1"
+      OUTPUT_VARIABLE MLX_METAL_VERSION
+      OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
   else()
     set(MLX_METAL_VERSION 0)
   endif()

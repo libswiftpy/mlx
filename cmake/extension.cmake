@@ -2,7 +2,7 @@ include(CMakeParseArguments)
 
 function(_mlx_metal_supports_logging OUTPUT_VARIABLE)
   execute_process(
-    COMMAND xcrun -sdk macosx metal --help
+    COMMAND xcrun -sdk ${MLX_METAL_SDK} metal --help
     RESULT_VARIABLE _MLX_METAL_HELP_RESULT
     OUTPUT_VARIABLE _MLX_METAL_HELP_OUTPUT
     ERROR_VARIABLE _MLX_METAL_HELP_ERROR
@@ -95,7 +95,7 @@ macro(mlx_build_metallib)
     add_custom_command(
       OUTPUT ${_MTLLIB_AIR_TARGET}
       COMMAND
-        xcrun -sdk macosx metal ${_MTLLIB_INCLUDE_OPTIONS}
+        xcrun -sdk ${MLX_METAL_SDK} metal ${_MTLLIB_INCLUDE_OPTIONS}
         ${_MTLLIB_COMPILE_OPTIONS} ${MTLLIB_COMPILE_OPTIONS} -MMD -MF
         ${_MTLLIB_DEPFILE} -MT ${_MTLLIB_AIR_TARGET} -c ${_MTLLIB_SOURCE} -o
         ${_MTLLIB_AIR_TARGET}
@@ -111,7 +111,7 @@ macro(mlx_build_metallib)
   # Link the AIR files into a metallib
   add_custom_command(
     OUTPUT ${MTLLIB_BUILD_TARGET}
-    COMMAND xcrun -sdk macosx metal ${_MTLLIB_LINK_OPTIONS}
+    COMMAND xcrun -sdk ${MLX_METAL_SDK} metal ${_MTLLIB_LINK_OPTIONS}
             ${_MTLLIB_AIR_TARGETS} -o ${MTLLIB_BUILD_TARGET}
     DEPENDS ${_MTLLIB_AIR_TARGETS}
     COMMENT "Building ${MTLLIB_TITLE}.metallib"

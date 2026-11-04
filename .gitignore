@@ -82,3 +82,10 @@ uv.lock
 *.swp
 .idea
 wip
+
+# Swift package build products
+.build/
+.swiftpm/
+cross-build/
+Swift/.mlx-dist/
+!Swift/Sources/mlx_metal_*/default.metallib

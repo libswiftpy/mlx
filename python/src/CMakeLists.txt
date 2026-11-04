@@ -2,7 +2,6 @@ nanobind_add_module(
   core
   NB_STATIC
   FREE_THREADED
-  LTO
   NOMINSIZE
   NB_DOMAIN
   mlx
