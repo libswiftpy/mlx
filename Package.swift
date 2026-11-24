@@ -7,7 +7,6 @@ import PackageDescription
 // 3.4 of Metal kernels and 0.2 of Python. The core is a prebuilt static library per SDK,
 // published as a release by Swift/build-mlx.sh: rebuild it for a new MLX or a new
 // Python minor version, not for a patch release.
-let cpythonOverride = ProcessInfo.processInfo.environment["SWIFTPY_CPYTHON_PATH"]
 
 // Resource targets can't vary by platform, so each Metal platform's kernels get
 // one of their own; a simulator slice has no Metal.
@@ -25,8 +24,7 @@ let package = Package(
         .library(name: "mlx", targets: ["mlx"]),
     ],
     dependencies: [
-        cpythonOverride.map { .package(path: $0) }
-            ?? .package(url: "https://github.com/libswiftpy/cpython.git", exact: "3.15.2-swiftpy.2"),
+        .package(path: "../cpython"),
     ],
     targets: kernels.map(\.0) + [
         .binaryTarget(
