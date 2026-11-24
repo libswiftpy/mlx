@@ -51,7 +51,7 @@ let package = Package(
             dependencies: [.product(name: "PythonModules", package: "cpython"), "Cmlxcore"] + kernels.map(\.1),
             path: "Swift/Sources/mlx",
             exclude: ["modules.txt"],
-            plugins: [.plugin(name: "StageStdlib", package: "cpython")]
+            resources: [.copy("mlx.zip")]
         ),
         .testTarget(
             name: "MLXTests",
