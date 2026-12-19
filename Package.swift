@@ -29,8 +29,8 @@ let package = Package(
     targets: kernels.map(\.0) + [
         .binaryTarget(
             name: "MLXCore",
-            url: "https://github.com/libswiftpy/mlx/releases/download/0.32.4-swiftpy.1/MLXCore.xcframework.zip",
-            checksum: "aec34abc29fa2d8af10fb904be26cc24c33e3b6dc849dd7f9290c0e6ea3da773"
+            url: "https://github.com/libswiftpy/mlx/releases/download/0.33.0-swiftpy.1/MLXCore.xcframework.zip",
+            checksum: "452eb1548e9ce9797c6b51e497e4feca9ecf96aa748de70f053e02d37451fb3d"
         ),
         .target(
             name: "Cmlxcore",

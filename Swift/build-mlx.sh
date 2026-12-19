@@ -39,22 +39,14 @@ for SDK in "${SDKS[@]}"; do
         macosx)          SYSTEM=Darwin;   MIN=15.4; OS=macos; METAL=ON;  BUNDLE=mlx_mlx_metal_macos ;;
         iphoneos)        SYSTEM=iOS;      MIN=18.4; OS=ios;   METAL=ON;  BUNDLE=mlx_mlx_metal_ios ;;
         iphonesimulator) SYSTEM=iOS;      MIN=18.4; OS=ios;   METAL=OFF; BUNDLE= ;;
-        xros)            SYSTEM=Darwin;   MIN=2.4;  OS=xros;  METAL=ON;  BUNDLE=mlx_mlx_metal_xros ;;
-        xrsimulator)     SYSTEM=Darwin;   MIN=2.4;  OS=xros;  METAL=OFF; BUNDLE= ;;
+        xros)            SYSTEM=visionOS; MIN=2.4;  OS=xros;  METAL=ON;  BUNDLE=mlx_mlx_metal_xros ;;
+        xrsimulator)     SYSTEM=visionOS; MIN=2.4;  OS=xros;  METAL=OFF; BUNDLE= ;;
         *) echo "unknown SDK $SDK" >&2; exit 1 ;;
     esac
-    # CMake before 3.28 has no visionOS, and refuses its SDK as iOS: configure
-    # it as macOS, whose version flag clang lets an explicit -target override.
     PLATFORM=(-DCMAKE_OSX_DEPLOYMENT_TARGET=$MIN)
-    case "$SDK" in
-        xros)        TRIPLE=arm64-apple-xros$MIN ;;
-        xrsimulator) TRIPLE=arm64-apple-xros$MIN-simulator ;;
-        *)           TRIPLE= ;;
-    esac
-    if [ -n "$TRIPLE" ]; then
-        TARGET="-target $TRIPLE -Wno-overriding-option"
-        PLATFORM=(-DCMAKE_OSX_DEPLOYMENT_TARGET=15.4 -DCMAKE_C_FLAGS="$TARGET" -DCMAKE_CXX_FLAGS="$TARGET" -DMLX_NO_CPU_COMPILER=ON)
-    fi
+    # visionOS needs CMake 3.28 or later. Like iOS, no CPU kernels compiled at
+    # run time: the platform has no compiler to run.
+    [ "$OS" = xros ] && PLATFORM+=(-DMLX_NO_CPU_COMPILER=ON)
     PYDIST="$CPYTHON/Swift/.cpython-dist-$SDK"
     [ "$SDK" = macosx ] && PYDIST="$CPYTHON/Swift/.cpython-dist"
     [ -d "$PYDIST/include/python" ] || { echo "CPython is not staged for $SDK" >&2; exit 1; }
