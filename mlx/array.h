@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <cstring>
 #include <functional>
 #include <memory>
 #include <utility>
@@ -425,6 +426,15 @@ class MLX_API array {
   // Check if the array is a tracer array
   bool is_tracer() const;
 
+  // Mark the array as part of a backward graph (true) or not.
+  void set_backward(bool is_backward) {
+    array_desc_->is_backward = is_backward;
+  }
+  // Check if the array was made while autodiff built a backward graph
+  bool is_backward() const {
+    return array_desc_->is_backward;
+  }
+
   void set_data(allocator::Data data);
 
   void set_data(
@@ -471,6 +481,9 @@ class MLX_API array {
     // Indicates an array is being used in a graph transform
     // and should not be detached from the graph
     bool is_tracer{false};
+
+    // Indicates an array was made while autodiff built a backward graph
+    bool is_backward{false};
 
     // This is a shared pointer so that *different* arrays
     // can share the underlying data buffer.
@@ -565,20 +578,19 @@ T array::item() {
     throw std::invalid_argument("item can only be called on arrays of size 1.");
   }
   eval();
-  return *data<T>();
+  // Use memcpy to read unaligned data.
+  T value;
+  std::memcpy(&value, data<void>(), sizeof(T));
+  return value;
 }
 
 template <typename T>
 T array::item() const {
-  if (size() != 1) {
-    throw std::invalid_argument("item can only be called on arrays of size 1.");
-  }
   if (status() == Status::unscheduled) {
     throw std::invalid_argument(
         "item() const can only be called on evaled arrays");
   }
-  const_cast<array*>(this)->eval();
-  return *data<T>();
+  return const_cast<array*>(this)->item<T>();
 }
 
 template <typename It>
@@ -628,6 +640,7 @@ void array::init(It src) {
       std::copy(src, src + size(), data<complex64_t>());
       break;
   }
+  allocator::move_to_device_memory(buffer());
 }
 
 /* Utilities for determining whether a template parameter is array. */

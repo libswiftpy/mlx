@@ -40,6 +40,17 @@ class TestRandom(mlx_tests.MLXTestCase):
         keys = mx.random.split(key, 10)
         self.assertEqual(keys.shape, (10, 2))
 
+    def test_key_negative_stride(self):
+        key = mx.random.key(7)[::-1]
+        expected = mx.random.uniform(shape=(16,), key=mx.contiguous(key))
+        self.assertTrue(
+            mx.array_equal(mx.random.uniform(shape=(16,), key=key), expected)
+        )
+        k1, k2 = mx.random.split(key)
+        r1, r2 = mx.random.split(mx.contiguous(key))
+        self.assertTrue(mx.array_equal(k1, r1))
+        self.assertTrue(mx.array_equal(k2, r2))
+
     def test_uniform(self):
         key = mx.random.key(0)
         a = mx.random.uniform(key=key)
@@ -65,6 +76,14 @@ class TestRandom(mlx_tests.MLXTestCase):
 
         with self.assertRaises(ValueError):
             mx.random.uniform(shape=(2, -3))
+
+        # float64 is supported on the CPU
+        with mx.stream(mx.cpu):
+            a = mx.random.uniform(shape=(1000,), dtype=mx.float64)
+            self.assertEqual(a.dtype, mx.float64)
+            self.assertTrue(mx.all((a >= 0) & (a < 1)).item())
+            a = mx.random.truncated_normal(-1, 1, shape=(10,), dtype=mx.float64)
+            self.assertEqual(a.dtype, mx.float64)
 
     def test_normal_and_laplace(self):
         # Same tests for normal and laplace.
@@ -110,6 +129,16 @@ class TestRandom(mlx_tests.MLXTestCase):
             for hp in [mx.float16, mx.bfloat16]:
                 a = abs(distribution_sampler(shape=(10000,), loc=0, scale=1, dtype=hp))
                 self.assertTrue(mx.all(a < mx.inf))
+
+    def test_normal_loc_scale_shape(self):
+        msg = r"\[normal\] Cannot generate random values"
+        with self.assertRaisesRegex(ValueError, msg):
+            mx.random.normal(shape=(3,), loc=mx.zeros((2, 3)))
+        with self.assertRaisesRegex(ValueError, msg):
+            mx.random.normal(shape=(3,), scale=mx.ones((2, 3)))
+
+        x = mx.random.normal(shape=(2, 3), loc=mx.zeros((3,)), scale=mx.ones((2, 1)))
+        self.assertEqual(x.shape, (2, 3))
 
     def test_multivariate_normal(self):
         key = mx.random.key(0)

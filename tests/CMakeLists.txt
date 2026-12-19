@@ -19,6 +19,16 @@ if(MLX_BUILD_METAL)
   list(APPEND GPU_TEST_SOURCES residency_tests.cpp)
 endif()
 
+if(TARGET jaccl)
+  target_sources(tests PRIVATE jaccl_tests.cpp)
+  target_include_directories(
+    tests PRIVATE ${PROJECT_SOURCE_DIR}/mlx/distributed/jaccl/lib)
+  get_target_property(mlx_link_libraries mlx LINK_LIBRARIES)
+  if(BUILD_SHARED_LIBS OR NOT jaccl IN_LIST mlx_link_libraries)
+    target_link_libraries(tests PRIVATE jaccl)
+  endif()
+endif()
+
 include(${doctest_SOURCE_DIR}/scripts/cmake/doctest.cmake)
 
 target_sources(
@@ -29,6 +39,7 @@ target_sources(
           autograd_tests.cpp
           blas_tests.cpp
           compile_tests.cpp
+          config_tests.cpp
           custom_vjp_tests.cpp
           creations_tests.cpp
           device_tests.cpp
@@ -40,6 +51,7 @@ target_sources(
           ops_tests.cpp
           random_tests.cpp
           scheduler_tests.cpp
+          small_unordered_set_tests.cpp
           utils_tests.cpp
           vmap_tests.cpp
           linalg_tests.cpp
@@ -51,3 +63,11 @@ target_link_options(tests PRIVATE ${SANITIZER_LINK_FLAGS})
 
 doctest_discover_tests(tests)
 add_test(NAME tests COMMAND tests)
+
+if(MLX_BUILD_METAL)
+  add_executable(alloc_failure_tests alloc_failure_tests.cpp)
+  target_link_libraries(alloc_failure_tests PRIVATE mlx doctest)
+  target_compile_options(alloc_failure_tests PRIVATE ${SANITIZER_COMPILE_FLAGS})
+  target_link_options(alloc_failure_tests PRIVATE ${SANITIZER_LINK_FLAGS})
+  add_test(NAME alloc_failure_tests COMMAND alloc_failure_tests)
+endif()
